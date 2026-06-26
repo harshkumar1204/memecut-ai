@@ -8,10 +8,10 @@ const TABS = [
 ]
 
 const API_ENDPOINTS = {
-  meme:     { url: "http://localhost:3000/api/generate",          bodyKey: "joke" },
-  linkedin: { url: "http://localhost:3000/api/generate/linkedin", bodyKey: "idea" },
-  reel:     { url: "http://localhost:3000/api/generate/reel",     bodyKey: "idea" },
-  hashtag:  { url: "http://localhost:3000/api/generate/hashtags", bodyKey: "idea" },
+  meme:     { url: "https://memecut-ai-production.up.railway.app/api/generate",          bodyKey: "joke" },
+  linkedin: { url: "https://memecut-ai-production.up.railway.app/api/generate/linkedin", bodyKey: "idea" },
+  reel:     { url: "https://memecut-ai-production.up.railway.app/api/generate/reel",     bodyKey: "idea" },
+  hashtag:  { url: "https://memecut-ai-production.up.railway.app/api/generate/hashtags", bodyKey: "idea" },
 }
 
 function Home({ user, onLogout }) {
@@ -62,7 +62,7 @@ function Home({ user, onLogout }) {
 
   async function handleHistory() {
     try {
-      const response = await fetch(`http://localhost:3000/api/history?type=${activeTab}`)
+      const response = await fetch(`https://memecut-ai-production.up.railway.app/api/history?type=${activeTab}`)
       const data = await response.json()
       setHistory(data)
       setShowHistory(true)

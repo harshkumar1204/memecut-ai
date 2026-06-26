@@ -1,5 +1,3 @@
-// Login.jsx — Login form component
-
 import { useState } from "react"
 
 function Login({ onLogin, onSwitch }) {
@@ -18,7 +16,7 @@ function Login({ onLogin, onSwitch }) {
     setLoading(true)
 
     try {
-      const response = await fetch("http://localhost:3000/api/auth/login", {
+      const response = await fetch("https://memecut-ai-production.up.railway.app/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password })
@@ -29,7 +27,6 @@ function Login({ onLogin, onSwitch }) {
       if (data.error) {
         setError(data.error)
       } else {
-        // Save token to localStorage
         localStorage.setItem("token", data.token)
         localStorage.setItem("name", data.name)
         onLogin(data.name)
