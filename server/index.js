@@ -12,25 +12,26 @@ const PORT = 3000
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY })
 
-app.use(cors())
+app.use(cors({
+  origin: ["https://memecut-ai.vercel.app", "http://localhost:5173", "http://localhost:5174"],
+  credentials: true
+}))
 app.use(express.json())
 
 mongoose.connect(process.env.MONGODB_URI)
   .then(() => console.log("✅ Connected to MongoDB!"))
   .catch((err) => console.error("❌ MongoDB error:", err.message))
 
-  // Auth routes
 const authRoutes = require("./routes/auth")
 app.use("/api/auth", authRoutes)
 
 app.get("/", (req, res) => {
-  res.json({ message: "CreatorForge.ai server is running! 🎭" })
+  res.json({ message: "MemeCut.ai server is running! 🎭" })
 })
 
-// Get history — supports filtering by type
 app.get("/api/history", async (req, res) => {
   try {
-    const { type } = req.query // e.g. /api/history?type=linkedin
+    const { type } = req.query
     const filter = type ? { type } : {}
     const memes = await Meme.find(filter).sort({ createdAt: -1 }).limit(10)
     res.json(memes)
@@ -39,7 +40,6 @@ app.get("/api/history", async (req, res) => {
   }
 })
 
-// ── Meme generator (your original, untouched) ──────────────────────────────
 app.post("/api/generate", async (req, res) => {
   const { joke } = req.body
 
@@ -98,7 +98,6 @@ app.post("/api/generate", async (req, res) => {
     })
 
     console.log("💾 Meme saved:", savedMeme._id)
-
     res.json({ ...memeData, imageUrl, id: savedMeme._id })
 
   } catch (err) {
@@ -107,7 +106,6 @@ app.post("/api/generate", async (req, res) => {
   }
 })
 
-// ── LinkedIn post generator ────────────────────────────────────────────────
 app.post("/api/generate/linkedin", async (req, res) => {
   const { idea } = req.body
 
@@ -129,7 +127,7 @@ app.post("/api/generate/linkedin", async (req, res) => {
             Write a LinkedIn post for this idea: "${idea}"
 
             Rules:
-            - Hook in the first line (makes people stop scrolling)
+            - Hook in the first line
             - Conversational but professional tone
             - 100-150 words max
             - End with a question to drive comments
@@ -158,7 +156,6 @@ app.post("/api/generate/linkedin", async (req, res) => {
     })
 
     console.log("💾 LinkedIn post saved:", saved._id)
-
     res.json({ ...data, id: saved._id })
 
   } catch (err) {
@@ -167,7 +164,6 @@ app.post("/api/generate/linkedin", async (req, res) => {
   }
 })
 
-// ── Reel caption generator ─────────────────────────────────────────────────
 app.post("/api/generate/reel", async (req, res) => {
   const { idea } = req.body
 
@@ -189,10 +185,10 @@ app.post("/api/generate/reel", async (req, res) => {
             Write an Instagram Reel caption for: "${idea}"
 
             Rules:
-            - First line must be a scroll-stopping hook (curiosity or relatable pain)
+            - First line must be a scroll-stopping hook
             - Short sentences, punchy energy
-            - Add 1-2 relevant emojis naturally (not spammy)
-            - Call to action at the end (save, share, comment)
+            - Add 1-2 relevant emojis naturally
+            - Call to action at the end
             - 5-8 hashtags mixing niche + broad
 
             Reply ONLY in this exact JSON format:
@@ -218,7 +214,6 @@ app.post("/api/generate/reel", async (req, res) => {
     })
 
     console.log("💾 Reel caption saved:", saved._id)
-
     res.json({ ...data, id: saved._id })
 
   } catch (err) {
@@ -227,9 +222,8 @@ app.post("/api/generate/reel", async (req, res) => {
   }
 })
 
-// ── Hashtag pack generator ─────────────────────────────────────────────────
 app.post("/api/generate/hashtags", async (req, res) => {
-  const { idea, platform } = req.body // platform: 'instagram' | 'linkedin' | 'twitter'
+  const { idea, platform } = req.body
 
   if (!idea) {
     return res.status(400).json({ error: "Please provide an idea!" })
@@ -250,8 +244,8 @@ app.post("/api/generate/hashtags", async (req, res) => {
             Platform: ${platform || "instagram"}
 
             Create 3 tiers:
-            - Niche (small, targeted, 10k-100k posts): 5 hashtags
-            - Mid (100k-1M posts): 5 hashtags  
+            - Niche (10k-100k posts): 5 hashtags
+            - Mid (100k-1M posts): 5 hashtags
             - Broad (1M+ posts): 5 hashtags
 
             Reply ONLY in this exact JSON format:
@@ -278,7 +272,6 @@ app.post("/api/generate/hashtags", async (req, res) => {
     })
 
     console.log("💾 Hashtag pack saved:", saved._id)
-
     res.json({ ...data, id: saved._id })
 
   } catch (err) {
